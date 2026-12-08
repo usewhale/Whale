@@ -128,6 +128,27 @@ further with `permissions.default = "deny"` plus explicit `permissions` sections
 }
 ```
 
+### Streamable HTTP — Floo (production web apps)
+
+Floo lets you build and run production web apps with your agent: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP.
+
+```json
+{
+  "mcpServers": {
+    "floo": {
+      "type": "http",
+      "url": "https://api.getfloo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${FLOO_KEY}"
+      },
+      "timeout": 15
+    }
+  }
+}
+```
+
+Set `FLOO_KEY` to your Floo API key before starting Whale. See https://getfloo.com/docs/guides/mcp for details.
+
 `type` can be `http`, `streamable-http`, `streamable_http`, or `streamablehttp`.
 
 Environment variables in config values: use `${NAME}` syntax. Whale fails

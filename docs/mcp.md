@@ -138,6 +138,25 @@ If the server requires an API key, prefer environment variables instead of commi
 }
 ```
 
+Floo server (build and run production web apps with your agent: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP):
+
+```json
+{
+  "mcpServers": {
+    "floo": {
+      "type": "http",
+      "url": "https://api.getfloo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${FLOO_KEY}"
+      },
+      "timeout": 15
+    }
+  }
+}
+```
+
+Set `FLOO_KEY` to your Floo API key before starting Whale. See https://getfloo.com/docs/guides/mcp for details.
+
 `type` may be `http`, `streamable-http`, `streamable_http`, or `streamablehttp`.
 
 Header values and stdio env values can reference environment variables with `${NAME}`. Whale fails startup for that server if the variable is missing.
