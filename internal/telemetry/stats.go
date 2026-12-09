@@ -20,6 +20,7 @@ var defaultPricing = map[string]Pricing{
 	// discount, which DeepSeek says runs through 2026-05-31 15:59 UTC.
 	defaults.DefaultModel: {InputMissUSDPerMTok: 0.14, InputHitUSDPerMTok: 0.0028, OutputUSDPerMTok: 0.28},
 	defaults.ProModel:     {InputMissUSDPerMTok: 0.435, InputHitUSDPerMTok: 0.003625, OutputUSDPerMTok: 0.87},
+	"minimax-m4":          {InputMissUSDPerMTok: 0.80, InputHitUSDPerMTok: 0.05, OutputUSDPerMTok: 3.10},
 	"minimax-m3.1-flash":  {InputMissUSDPerMTok: 0.15, InputHitUSDPerMTok: 0.015, OutputUSDPerMTok: 0.6},
 	"minimax-m3":          {InputMissUSDPerMTok: 0.3, InputHitUSDPerMTok: 0.06, OutputUSDPerMTok: 1.2},
 }

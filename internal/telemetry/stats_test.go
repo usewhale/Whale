@@ -7,6 +7,13 @@ import (
 	"github.com/usewhale/whale/internal/llm"
 )
 
+func TestMiniMaxM4Usage(t *testing.T) {
+	usage := llm.Usage{PromptTokens: 400_000, PromptCacheHitTokens: 300_000, CompletionTokens: 200_000}
+	if got := EstimateTurnUSD("MiniMax-M4", usage); math.Abs(got-0.715) > 1e-9 {
+		t.Fatalf("M4 mixed input, output and cache cost = %v, want 0.715", got)
+	}
+}
+
 func TestEstimateTurnUSD_FlashVsPro(t *testing.T) {
 	u := llm.Usage{
 		PromptTokens:         1_000_000,
