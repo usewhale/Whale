@@ -8,9 +8,10 @@ import (
 )
 
 type Pricing struct {
-	InputMissUSDPerMTok float64
-	InputHitUSDPerMTok  float64
-	OutputUSDPerMTok    float64
+	InputMissUSDPerMTok  float64
+	InputHitUSDPerMTok   float64
+	OutputUSDPerMTok     float64
+	CacheWriteUSDPerMTok float64
 }
 
 var defaultPricing = map[string]Pricing{
@@ -19,18 +20,34 @@ var defaultPricing = map[string]Pricing{
 	// discount, which DeepSeek says runs through 2026-05-31 15:59 UTC.
 	defaults.DefaultModel: {InputMissUSDPerMTok: 0.14, InputHitUSDPerMTok: 0.0028, OutputUSDPerMTok: 0.28},
 	defaults.ProModel:     {InputMissUSDPerMTok: 0.435, InputHitUSDPerMTok: 0.003625, OutputUSDPerMTok: 0.87},
+	"minimax-m4":          {InputMissUSDPerMTok: 0.80, InputHitUSDPerMTok: 0.05, OutputUSDPerMTok: 3.10},
+	"minimax-m3.1-flash":  {InputMissUSDPerMTok: 0.15, InputHitUSDPerMTok: 0.015, OutputUSDPerMTok: 0.6},
+	"minimax-m3":          {InputMissUSDPerMTok: 0.3, InputHitUSDPerMTok: 0.06, OutputUSDPerMTok: 1.2},
 }
 
 func pricingForModel(model string) Pricing {
 	m := strings.ToLower(strings.TrimSpace(model))
+	if p, ok := defaultPricing[m]; ok {
+		return p
+	}
 	if strings.Contains(m, "pro") {
 		return defaultPricing[defaults.ProModel]
 	}
 	return defaultPricing[defaults.DefaultModel]
 }
 
-func EstimateTurnUSD(model string, usage llm.Usage) float64 {
+func pricingForUsage(model string, promptTokens int) Pricing {
 	p := pricingForModel(model)
+	if strings.EqualFold(strings.TrimSpace(model), "MiniMax-M3") && promptTokens > 512_000 {
+		p.InputMissUSDPerMTok *= 2
+		p.InputHitUSDPerMTok *= 2
+		p.OutputUSDPerMTok *= 2
+	}
+	return p
+}
+
+func EstimateTurnUSD(model string, usage llm.Usage) float64 {
+	p := pricingForUsage(model, usage.PromptTokens)
 	promptNonCache := max(usage.PromptTokens-usage.PromptCacheHitTokens, 0)
 	promptCache := max(usage.PromptCacheHitTokens, 0)
 	completion := max(usage.CompletionTokens, 0)
@@ -41,10 +58,11 @@ func EstimateTurnUSD(model string, usage llm.Usage) float64 {
 
 func EstimateUsageRecordUSD(rec UsageRecord) float64 {
 	return EstimateTurnUSD(rec.Model, llm.Usage{
-		PromptTokens:          rec.PromptTokens,
-		CompletionTokens:      rec.CompletionTokens,
-		PromptCacheHitTokens:  rec.PromptCacheHit,
-		PromptCacheMissTokens: rec.PromptCacheMiss,
+		PromptTokens:           rec.PromptTokens,
+		CompletionTokens:       rec.CompletionTokens,
+		PromptCacheHitTokens:   rec.PromptCacheHit,
+		PromptCacheMissTokens:  rec.PromptCacheMiss,
+		PromptCacheWriteTokens: rec.PromptCacheWrite,
 	})
 }
 
@@ -64,7 +82,7 @@ func EstimateUsageRecordCacheSavingsUSD(rec UsageRecord) float64 {
 }
 
 func InputCostUSD(model string, usage llm.Usage) float64 {
-	p := pricingForModel(model)
+	p := pricingForUsage(model, usage.PromptTokens)
 	promptNonCache := max(usage.PromptTokens-usage.PromptCacheHitTokens, 0)
 	promptCache := max(usage.PromptCacheHitTokens, 0)
 	return (float64(promptNonCache)/1_000_000.0)*p.InputMissUSDPerMTok +
@@ -72,7 +90,7 @@ func InputCostUSD(model string, usage llm.Usage) float64 {
 }
 
 func OutputCostUSD(model string, usage llm.Usage) float64 {
-	p := pricingForModel(model)
+	p := pricingForUsage(model, usage.PromptTokens)
 	return (float64(max(usage.CompletionTokens, 0)) / 1_000_000.0) * p.OutputUSDPerMTok
 }
 

@@ -7,6 +7,13 @@ import (
 	"github.com/usewhale/whale/internal/llm"
 )
 
+func TestMiniMaxM4Usage(t *testing.T) {
+	usage := llm.Usage{PromptTokens: 400_000, PromptCacheHitTokens: 300_000, CompletionTokens: 200_000}
+	if got := EstimateTurnUSD("MiniMax-M4", usage); math.Abs(got-0.715) > 1e-9 {
+		t.Fatalf("M4 mixed input, output and cache cost = %v, want 0.715", got)
+	}
+}
+
 func TestEstimateTurnUSD_FlashVsPro(t *testing.T) {
 	u := llm.Usage{
 		PromptTokens:         1_000_000,
@@ -46,5 +53,19 @@ func TestBuildTurnStats_ReasoningReplayAndCacheRatio(t *testing.T) {
 	}
 	if st.CacheHitRatio != 0.75 {
 		t.Fatalf("unexpected cache hit ratio: %f", st.CacheHitRatio)
+	}
+}
+
+func TestEstimateTurnUSD_MiniMaxPricing(t *testing.T) {
+	usage := llm.Usage{PromptTokens: 1_000_000, PromptCacheHitTokens: 100_000, PromptCacheWriteTokens: 200_000, CompletionTokens: 100_000}
+	m3 := EstimateTurnUSD("MiniMax-M3", usage)
+	wantM3 := 900_000.0/1_000_000*0.6 + 100_000.0/1_000_000*0.12 + 100_000.0/1_000_000*2.4
+	if math.Abs(m3-wantM3) > 1e-9 {
+		t.Fatalf("MiniMax-M3 cost = %.9f, want %.9f", m3, wantM3)
+	}
+	flash := EstimateTurnUSD("MiniMax-M3.1-Flash", usage)
+	wantFlash := 900_000.0/1_000_000*0.15 + 100_000.0/1_000_000*0.015 + 100_000.0/1_000_000*0.6
+	if math.Abs(flash-wantFlash) > 1e-9 {
+		t.Fatalf("MiniMax-M3.1-Flash cost = %.9f, want %.9f", flash, wantFlash)
 	}
 }
