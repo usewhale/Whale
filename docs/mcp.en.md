@@ -128,6 +128,27 @@ further with `permissions.default = "deny"` plus explicit `permissions` sections
 }
 ```
 
+### Streamable HTTP — Health Vietnam (public read-only server)
+
+No API key is needed; pass a custom `User-Agent` header (default HTTP client agents may receive `403`):
+
+```json
+{
+  "mcpServers": {
+    "healthvietnam": {
+      "type": "http",
+      "url": "https://healthvietnam.com/mcp",
+      "headers": {
+        "User-Agent": "Whale/1.0"
+      },
+      "timeout": 15
+    }
+  }
+}
+```
+
+Exposes 12 read-only tools covering evidence-based medical guides, WHO Asia-Pacific clinical calculator methodology, nutrition metrics, and a 15-language healthcare directory ([healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com)).
+
 `type` can be `http`, `streamable-http`, `streamable_http`, or `streamablehttp`.
 
 Environment variables in config values: use `${NAME}` syntax. Whale fails

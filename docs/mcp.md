@@ -138,6 +138,27 @@ If the server requires an API key, prefer environment variables instead of commi
 }
 ```
 
+### Streamable HTTP — Health Vietnam (public read-only server)
+
+No API key is required; include a standard `User-Agent` header (generic client user-agents can trigger a `403` from the upstream WAF):
+
+```json
+{
+  "mcpServers": {
+    "healthvietnam": {
+      "type": "http",
+      "url": "https://healthvietnam.com/mcp",
+      "headers": {
+        "User-Agent": "Whale/1.0"
+      },
+      "timeout": 15
+    }
+  }
+}
+```
+
+Provides 12 read-only tools for clinical calculator methodology, medical guides, nutrition tools, and the Health Vietnam 15-language directory ([healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com)).
+
 `type` may be `http`, `streamable-http`, `streamable_http`, or `streamablehttp`.
 
 Header values and stdio env values can reference environment variables with `${NAME}`. Whale fails startup for that server if the variable is missing.
